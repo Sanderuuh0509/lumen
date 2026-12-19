@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lúmen · Administração</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #2A1E18; color: #F3E9DF; margin: 0; padding: 24px; }
+  h1 { font-weight: 600; margin: 0 0 4px; }
+  p.sub { color: #CDBFB2; margin: 0 0 20px; }
+  input, select, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #5A473B; background: #3A2A21; color: inherit; }
+  button { background: #C9A27A; color: #2A1E18; border: none; font-weight: 600; cursor: pointer; }
+  button.leve { background: transparent; color: #C9A27A; border: 1px solid #C9A27A; }
+  .card { background: #3A2A21; border-radius: 16px; padding: 16px; margin-bottom: 12px; max-width: 720px; }
+  .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .vencida { color: #E08A9A; } .ok { color: #8FC79A; }
+  #erro { color: #E08A9A; min-height: 1.4em; }
+  table { border-collapse: collapse; }
+</style>
+</head>
+<body>
+<h1>Lúmen · Administração</h1>
+<p class="sub">Clínicas que usam o Lúmen e até quando a mensalidade está paga. Nenhum dado de paciente aparece aqui.</p>
+<div id="entrar" class="card">
+  <div class="linha"><input id="email" type="email" placeholder="E-mail" autocomplete="username">
+  <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
+  <button id="btEntrar">Entrar</button></div>
+</div>
+<div id="erro"></div>
+<div id="lista"></div>
+<script>
+const URL_ = 'https://mhrnxqolfawmarpuessb.supabase.co';
+const KEY = 'sb_publishable_rxlXJ-_wuBeDdK-cRHu-yQ_6zqEbHK-';
+let token = sessionStorage.getItem('lumen_admin');
+const $ = (id) => document.getElementById(id);
+const erro = (t) => { $('erro').textContent = t || ''; };
+async function rpc(nome, corpo) {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${nome}`, {
+    method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo || {}),
+  });
+  if (r.status === 401) { sessionStorage.removeItem('lumen_admin'); token = null; mostrar(); throw new Error('Entre de novo.'); }
+  const t = await r.text();
+  if (!r.ok) throw new Error(t.includes('sem permissão') ? 'Esta conta não é da administração.' : 'Erro: ' + t.slice(0, 120));
+  return t ? JSON.parse(t) : null;
+}
+const br = (d) => new Date(d).toLocaleDateString('pt-BR');
+function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+async function carregar() {
+  erro();
+  try {
+    const cs = await rpc('admin_clinicas');
+    $('lista').innerHTML = cs.length ? '' : '<p class="sub">Nenhuma clínica ainda.</p>';
+    for (const c of cs) {
+      const venc = new Date(c.pago_ate), hoje = new Date();
+      const livre = venc.getFullYear() >= 2099;
+      const div = document.createElement('div'); div.className = 'card';
+      div.innerHTML = `<b>${esc(c.nome)}</b> <span class="sub">· ${c.pessoas} pessoa(s) · ${c.registros} registros · criada ${br(c.criada)}${c.ultima ? ' · usou ' + br(c.ultima) : ''}</span>
+        <div class="${livre || venc > hoje ? 'ok' : 'vencida'}">${livre ? 'Liberada (sem vencimento)' : (venc > hoje ? 'Paga até ' : 'Venceu em ') + br(c.pago_ate)} · plano ${esc(c.plano)}</div>
+        <div class="linha">
+          <button data-m="1">+1 mês</button><button data-m="12" class="leve">+1 ano</button>
+          <input type="date"> <select><option>mensal</option><option>anual</option><option>teste</option><option>cortesia</option></select>
+          <button class="leve" data-d="1">Salvar data</button>
+        </div>`;
+      const base = () => (venc > hoje && !livre ? new Date(venc) : new Date());
+      div.querySelectorAll('[data-m]').forEach((b) => b.onclick = async () => {
+        const d = base(); d.setMonth(d.getMonth() + Number(b.dataset.m));
+        await salvar(c.id, d, Number(b.dataset.m) === 12 ? 'anual' : 'mensal');
+      });
+      div.querySelector('[data-d]').onclick = async () => {
+        const v = div.querySelector('input').value; if (!v) return erro('Escolha a data.');
+        await salvar(c.id, new Date(v + 'T23:59:00'), div.querySelector('select').value);
+      };
+      $('lista').appendChild(div);
+    }
+  } catch (e) { erro(e.message); }
+}
+async function salvar(id, data, plano) {
+  try { await rpc('admin_renovar', { c: id, p_ate: data.toISOString(), p_plano: plano }); await carregar(); }
+  catch (e) { erro(e.message); }
+}
+function mostrar() { $('entrar').style.display = token ? 'none' : ''; if (token) carregar(); else $('lista').innerHTML = ''; }
+$('btEntrar').onclick = async () => {
+  erro();
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=password`, {
+    method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: $('email').value.trim(), password: $('senha').value }),
+  });
+  const j = await r.json();
+  if (!r.ok) return erro('E-mail ou senha errados.');
+  token = j.access_token; sessionStorage.setItem('lumen_admin', token); $('senha').value = ''; mostrar();
+};
+mostrar();
+</script>
+</body>
+</html>
