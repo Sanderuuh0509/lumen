@@ -25,7 +25,7 @@
 <div id="entrar" class="card">
   <div class="linha"><input id="email" type="email" placeholder="E-mail" autocomplete="username">
   <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
-  <button id="btEntrar">Entrar</button></div>
+  <button id="btEntrar">Entrar</button> <button id="btCriar" class="leve">Criar conta</button></div>
 </div>
 <div id="erro"></div>
 <div id="lista"></div>
@@ -81,16 +81,19 @@ async function salvar(id, data, plano) {
   catch (e) { erro(e.message); }
 }
 function mostrar() { $('entrar').style.display = token ? 'none' : ''; if (token) carregar(); else $('lista').innerHTML = ''; }
-$('btEntrar').onclick = async () => {
+async function entrar(caminho) {
   erro();
-  const r = await fetch(`${URL_}/auth/v1/token?grant_type=password`, {
+  if ($('senha').value.length < 8) return erro('Senha com pelo menos 8 caracteres.');
+  const r = await fetch(`${URL_}/auth/v1/${caminho}`, {
     method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: $('email').value.trim(), password: $('senha').value }),
   });
   const j = await r.json();
-  if (!r.ok) return erro('E-mail ou senha errados.');
+  if (!r.ok || !j.access_token) return erro(caminho === 'signup' ? 'Não deu para criar (e-mail já tem conta?).' : 'E-mail ou senha errados.');
   token = j.access_token; sessionStorage.setItem('lumen_admin', token); $('senha').value = ''; mostrar();
-};
+}
+$('btEntrar').onclick = () => entrar('token?grant_type=password');
+$('btCriar').onclick = () => entrar('signup');
 mostrar();
 </script>
 </body>
