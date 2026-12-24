@@ -57,13 +57,13 @@ async function carregar() {
       const livre = venc.getFullYear() >= 2099;
       const div = document.createElement('div'); div.className = 'card';
       div.innerHTML = `<b>${esc(c.nome)}</b> <span class="sub">· ${c.pessoas} pessoa(s) · ${c.registros} registros · criada ${br(c.criada)}${c.ultima ? ' · usou ' + br(c.ultima) : ''}</span>
-        <div class="${livre || venc > hoje ? 'ok' : 'vencida'}">${livre ? 'Liberada (sem vencimento)' : (venc > hoje ? 'Paga até ' : 'Venceu em ') + br(c.pago_ate)} · plano ${esc(c.plano)}</div>
+        <div class="${c.plano !== 'gratis' && c.plano !== 'bloqueada' && (livre || venc > hoje) ? 'ok' : 'vencida'}">${c.plano === 'gratis' ? 'Versão grátis' : c.plano === 'bloqueada' ? 'Bloqueada' : (livre ? 'Completo, sem vencimento' : (venc > hoje ? 'Completo até ' : 'Completo venceu em ') + br(c.pago_ate))} · plano ${esc(c.plano)}</div>
         <div class="linha">
           <button data-m="1">+1 mês</button><button data-m="12" class="leve">+1 ano</button>
-          <input type="date"> <select><option>mensal</option><option>anual</option><option>teste</option><option>cortesia</option></select>
+          <input type="date"> <select><option>mensal</option><option>anual</option><option>cortesia</option><option>gratis</option><option>bloqueada</option></select>
           <button class="leve" data-d="1">Salvar data</button>
         </div>`;
-      const base = () => (venc > hoje && !livre ? new Date(venc) : new Date());
+      const base = () => (venc > hoje && !livre && c.plano !== 'gratis' ? new Date(venc) : new Date());
       div.querySelectorAll('[data-m]').forEach((b) => b.onclick = async () => {
         const d = base(); d.setMonth(d.getMonth() + Number(b.dataset.m));
         await salvar(c.id, d, Number(b.dataset.m) === 12 ? 'anual' : 'mensal');
