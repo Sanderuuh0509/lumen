@@ -60,6 +60,7 @@ async function carregar() {
         <div class="${c.plano !== 'gratis' && c.plano !== 'bloqueada' && (livre || venc > hoje) ? 'ok' : 'vencida'}">${c.plano === 'gratis' ? 'Versão grátis' : c.plano === 'bloqueada' ? 'Bloqueada' : (livre ? 'Completo, sem vencimento' : (venc > hoje ? 'Completo até ' : 'Completo venceu em ') + br(c.pago_ate))} · plano ${esc(c.plano)}</div>
         <div class="linha">
           <button data-m="1">+1 mês</button><button data-m="12" class="leve">+1 ano</button>
+          <button data-sempre="1" class="leve">Liberar para sempre</button>
           <input type="date"> <select><option>mensal</option><option>anual</option><option>cortesia</option><option>gratis</option><option>bloqueada</option></select>
           <button class="leve" data-d="1">Salvar data</button>
         </div>`;
@@ -68,6 +69,11 @@ async function carregar() {
         const d = base(); d.setMonth(d.getMonth() + Number(b.dataset.m));
         await salvar(c.id, d, Number(b.dataset.m) === 12 ? 'anual' : 'mensal');
       });
+      div.querySelector('[data-sempre]').onclick = async () => {
+        if (confirm('Liberar o plano completo para sempre para ' + c.nome + '?')) {
+          await salvar(c.id, new Date('2099-12-31T00:00:00Z'), 'cortesia');
+        }
+      };
       div.querySelector('[data-d]').onclick = async () => {
         const v = div.querySelector('input').value; if (!v) return erro('Escolha a data.');
         await salvar(c.id, new Date(v + 'T23:59:00'), div.querySelector('select').value);
