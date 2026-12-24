@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar o Lúmen</title>
+<meta name="description" content="Agenda, clientes, termos e financeiro da sua clínica de estética.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  body { font-family: system-ui, sans-serif; background: #2A1E18; color: #F3E9DF; margin: 0; padding: 32px 20px 60px; line-height: 1.5; }
+  main { max-width: 560px; margin: 0 auto; }
+  .topo { text-align: center; margin-bottom: 28px; }
+  .topo img { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { font-family: Georgia, serif; font-weight: 600; color: #C9A27A; font-size: 2.4em; margin: 10px 0 4px; }
+  .sub { color: #CDBFB2; margin: 0; }
+  .card { background: #3A2A21; border-radius: 18px; padding: 20px; margin-bottom: 14px; }
+  h2 { margin: 0 0 6px; font-size: 1.15em; }
+  ol { padding-left: 20px; margin: 10px 0 0; color: #E8DCD0; } li { margin-bottom: 6px; }
+  a.botao { display: block; text-align: center; background: #C9A27A; color: #2A1E18; font-weight: 700; text-decoration: none; padding: 14px; border-radius: 12px; margin-top: 12px; }
+  a.leve { background: transparent; color: #C9A27A; border: 1px solid #C9A27A; }
+  .mini { color: #CDBFB2; font-size: .9em; }
+  .plano { display: flex; gap: 10px; } .plano > div { flex: 1; background: #2F221B; border-radius: 12px; padding: 12px; }
+  .plano b { color: #C9A27A; }
+</style>
+</head>
+<body><main>
+<div class="topo">
+  <img src="icons/Icon-192.png" alt="">
+  <h1>Lúmen</h1>
+  <p class="sub">Agenda, clientes, termos e financeiro da sua clínica de estética, num só lugar.</p>
+</div>
+
+<div class="card">
+  <h2>📱 Celular Android</h2>
+  <p class="mini" id="versao">Versão mais nova</p>
+  <a class="botao" id="apk" href="#">Baixar o Lúmen</a>
+  <ol>
+    <li>Toque em <b>Baixar</b> e depois em <b>Abrir</b>.</li>
+    <li>Se o celular pedir, toque em <b>Configurações</b> e ligue <b>"Permitir desta fonte"</b>.</li>
+    <li>Toque em <b>Instalar</b>. Pronto: o app avisa sozinho quando tiver versão nova.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>🍎 iPhone, iPad ou computador</h2>
+  <p class="mini">Funciona pelo navegador, com os mesmos dados do celular da clínica (pela nuvem).</p>
+  <a class="botao leve" href="./">Abrir o Lúmen no navegador</a>
+  <ol>
+    <li>No iPhone, abra pelo <b>Safari</b>.</li>
+    <li>Toque em <b>Compartilhar</b> (quadrado com a seta) › <b>Adicionar à Tela de Início</b>.</li>
+    <li>Abra pelo ícone novo e entre com o convite da clínica.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Planos</h2>
+  <div class="plano">
+    <div><b>Grátis</b><br><span class="mini">Agenda, lembretes e nuvem, com até 30 clientes.</span></div>
+    <div><b>Completo</b><br><span class="mini">Clientes sem limite, termos com assinatura, financeiro, relatórios, estoque, leads e I.A.</span></div>
+  </div>
+</div>
+
+<p class="mini" style="text-align:center"><a href="privacidade.html" style="color:#C9A27A">Política de privacidade</a></p>
+</main>
+<script>
+fetch('versao.json?t=' + Date.now()).then((r) => r.json()).then((v) => {
+  document.getElementById('apk').href = v.apk;
+  document.getElementById('versao').textContent = 'Versão ' + v.nome;
+}).catch(() => {});
+</script>
+</body>
+</html>
