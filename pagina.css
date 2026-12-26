@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #2A1E18; color: #F3E9DF; margin: 0; padding: 28px 18px 60px; line-height: 1.45; }
+main { max-width: 520px; margin: 0 auto; }
+h1 { font-family: Georgia, serif; font-weight: 600; color: #C9A27A; font-size: 1.9em; margin: 0 0 4px; }
+h2 { font-size: 1.05em; margin: 26px 0 10px; }
+.sub { color: #CDBFB2; margin: 0; }
+.card { background: #3A2A21; border-radius: 18px; padding: 18px; margin-top: 16px; }
+.quando { font-size: 1.35em; font-weight: 700; color: #F3E9DF; }
+.linha { display: flex; gap: 8px; flex-wrap: wrap; }
+button, a.botao { font: inherit; cursor: pointer; border: 1px solid #6B5040; background: #3A2A21; color: #F3E9DF; border-radius: 12px; padding: 12px 14px; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #F3E9DF; outline-offset: 2px; }
+button[aria-pressed="true"] { background: #C9A27A; border-color: #C9A27A; color: #2A1E18; font-weight: 700; }
+.grande { display: block; width: 100%; text-align: center; font-weight: 700; padding: 15px; margin-top: 10px; }
+.principal { background: #C9A27A; border-color: #C9A27A; color: #2A1E18; }
+.principal:disabled { opacity: .45; cursor: default; }
+input { font: inherit; width: 100%; background: #35251C; color: #F3E9DF; border: 1px solid #6B5040; border-radius: 12px; padding: 13px; }
+.mini { color: #CDBFB2; font-size: .9em; }
+.codigo { background: #2F221B; border-radius: 10px; padding: 10px; font-family: monospace; font-size: .8em; word-break: break-all; margin: 10px 0 0; }
+[hidden] { display: none !important; }

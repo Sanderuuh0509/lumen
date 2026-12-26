@@ -1,6 +1,6 @@
 {
- "codigo": 39,
- "nome": "1.0.39",
- "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.39.apk",
- "notas": "• A I.A. agora lê a data que o WhatsApp mostra na conversa: \"amanhã 14h\" conta do dia em que a mensagem foi escrita.\n• Também vê respostas citadas, reações, áudios transcritos, eventos e enquetes.\n• Quando não tem certeza do dia, avisa para conferir."
+ "codigo": 41,
+ "nome": "1.0.41",
+ "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.41.apk",
+ "notas": "• Filtros do seu jeito em Clientes e Leads, com etiquetas\n• Link para a paciente escolher o horário, confirmar ou remarcar\n• Meu dia: tudo que falta resolver num lugar só\n• Lista de espera e mensagens depois do procedimento\n• Leads em colunas, para arrastar, e de onde eles vêm\n• Sinal e cobrança por Pix copia e cola\n• Antes e depois com ângulo e imagem pronta para compartilhar\n• I.A.: sugerir resposta e \"Pergunte ao Lúmen\"\n• Botão \"?\" em cada função, com demonstração animada e legenda"
 }

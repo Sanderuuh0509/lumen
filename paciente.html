@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Seu horário</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body><main>
+<div class="card" id="erro" hidden>Este link está incompleto. Peça um novo para a clínica pelo WhatsApp.</div>
+<div id="tudo" hidden>
+  <h1 id="ola"></h1>
+  <p class="sub">Aqui está tudo sobre o seu horário.</p>
+  <div class="card">
+    <div class="quando" id="quando"></div>
+    <div id="proc"></div>
+    <button class="grande principal" id="confirmar">Confirmar presença</button>
+    <button class="grande" id="remarcar">Preciso remarcar</button>
+    <a class="botao grande" id="agenda" target="_blank" rel="noopener noreferrer">Pôr na minha agenda do Google</a>
+    <p class="mini" id="passou" hidden>Este horário já passou.</p>
+  </div>
+  <div class="card" id="blocoPix" hidden>
+    <b>Sinal por Pix</b><div id="valor"></div>
+    <p class="mini">Copie o código e cole no aplicativo do seu banco, em "Pix copia e cola". Confira o nome de quem recebe antes de pagar.</p>
+    <button class="grande principal" id="copiar">Copiar código Pix</button>
+    <p class="codigo" id="pix"></p>
+  </div>
+  <div class="card" id="blocoFicha" hidden>
+    <b>Ficha de anamnese</b>
+    <p class="mini">Preencha antes de vir, leva uns 5 minutos.</p>
+    <a class="botao grande" id="ficha" target="_blank" rel="noopener noreferrer">Preencher a ficha</a>
+  </div>
+</div>
+</main>
+<script src="pagina.js"></script>
+<script>
+(() => {
+  const { dados, min, dia, hora, diaLongo, zap, $ } = Lumen;
+  function montar() {
+    const v = dados();
+    const d = dia((v.d || '').slice(0, 6)), m = min((v.d || '').slice(6));
+    const ok = v.w.length >= 10 && d && m >= 0 && m < 1440;
+    $('erro').hidden = !!ok;
+    $('tudo').hidden = !ok;
+    if (!ok) return;
+    const ini = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m);
+    const fim = new Date(ini.getTime() + (parseInt(v.t, 10) || 60) * 60000);
+    $('ola').textContent = v.n ? 'Oi, ' + v.n + '!' : 'Oi!';
+    $('quando').textContent = diaLongo(d) + ', às ' + hora(m);
+    $('proc').textContent = (v.p || '') + (v.c ? ' com ' + v.c : '');
+    const resto = '\nDia: ' + diaLongo(d) + '\nHora: ' + hora(m);
+    $('confirmar').onclick = () => zap(v.w, '✅ *Confirmo minha presença*' + resto);
+    $('remarcar').onclick = () => zap(v.w, '🔁 *Preciso remarcar*' + resto);
+    const passou = ini < new Date();
+    for (const id of ['confirmar', 'remarcar', 'agenda']) $(id).hidden = passou;
+    $('passou').hidden = !passou;
+    const g = (x) => x.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    $('agenda').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+      encodeURIComponent('Horário' + (v.c ? ' com ' + v.c : '')) + '&dates=' + g(ini) + '/' + g(fim);
+    $('blocoPix').hidden = !v.x || passou;
+    $('valor').textContent = v.v || '';
+    $('pix').textContent = v.x || '';
+    $('copiar').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(v.x);
+        $('copiar').textContent = 'Copiado!';
+      } catch (_) {
+        getSelection().selectAllChildren($('pix'));
+        $('copiar').textContent = 'Segure o código abaixo para copiar';
+      }
+    };
+    const f = /^https:\/\//.test(v.f || '') ? v.f : '';
+    $('blocoFicha').hidden = !f || passou;
+    if (f) $('ficha').href = f;
+  }
+  window.addEventListener('hashchange', montar);
+  montar();
+})();
+</script>
+</body>
+</html>

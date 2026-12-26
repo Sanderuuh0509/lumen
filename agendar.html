@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Escolha seu horário</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body><main>
+<h1>Escolha seu horário</h1>
+<p class="sub" id="com"></p>
+<div class="card" id="erro" hidden>Este link está incompleto ou os horários dele já passaram. Peça um novo para a clínica pelo WhatsApp.</div>
+<div id="tudo" hidden>
+  <div id="blocoProc" hidden><h2>O que você quer fazer?</h2><div class="linha" id="procs"></div></div>
+  <h2>Dia</h2><div class="linha" id="dias"></div>
+  <div id="blocoHoras" hidden><h2>Horário</h2><div class="linha" id="horas"></div></div>
+  <h2><label for="nome">Seu nome</label></h2>
+  <input id="nome" autocomplete="name" maxlength="60" placeholder="Nome e sobrenome">
+  <button class="grande principal" id="pedir" disabled>Pedir este horário</button>
+  <p class="mini" id="obs"></p>
+</div>
+</main>
+<script src="pagina.js"></script>
+<script>
+(() => {
+  const { dados, min, dia, hora, curta, diaLongo, zap, $ } = Lumen;
+  let proc = '', diaSel = null, horaSel = null;
+  function botoes(caixa, itens, ao) {
+    caixa.replaceChildren(...itens.map(([rotulo, valor]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = rotulo;
+      b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => {
+        for (const x of caixa.children) x.setAttribute('aria-pressed', String(x === b));
+        ao(valor);
+        conferir();
+      };
+      return b;
+    }));
+  }
+  const conferir = () => {
+    $('pedir').disabled = !(proc && diaSel && horaSel !== null && $('nome').value.trim().length > 1);
+  };
+  function montar() {
+    const v = dados(), agora = new Date();
+    proc = ''; diaSel = null; horaSel = null;
+    $('blocoHoras').hidden = true;
+    const passou = (d, m) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m) <= new Date(agora.getTime() + 30 * 60000);
+    const lista = [];
+    if (v.h) {
+      for (const s of v.h.split('.')) {
+        const d = dia(s.slice(0, 6));
+        const ms = (s.slice(6).match(/.{3}/g) || []).map(min).filter((m) => m >= 0 && m < 1440);
+        const livres = d ? ms.filter((m) => !passou(d, m)) : [];
+        if (livres.length) lista.push([d, livres]);
+      }
+    } else if (v.e) {
+      const exp = v.e.split('.');
+      const alm = v.a ? [min(v.a.slice(0, 3)), min(v.a.slice(3))] : null;
+      for (let i = 1; i <= 21; i++) {
+        const d = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + i);
+        const x = exp[(d.getDay() + 6) % 7];
+        if (!x || x === 'x') continue;
+        const ms = [];
+        for (let m = min(x.slice(0, 3)); m + 30 <= min(x.slice(3)); m += 30) {
+          if (!alm || m >= alm[1] || m + 30 <= alm[0]) ms.push(m);
+        }
+        if (ms.length) lista.push([d, ms]);
+      }
+    }
+    const procs = (v.p || '').split('|').filter(Boolean);
+    const ok = v.w.length >= 10 && lista.length > 0 && procs.length > 0;
+    $('erro').hidden = ok;
+    $('tudo').hidden = !ok;
+    $('com').textContent = v.c ? 'com ' + v.c : '';
+    if (!ok) return;
+    if (procs.length === 1) {
+      proc = procs[0];
+      $('com').textContent = proc + (v.c ? ' com ' + v.c : '');
+    }
+    $('blocoProc').hidden = procs.length === 1;
+    botoes($('procs'), procs.map((p) => [p, p]), (p) => { proc = p; });
+    botoes($('dias'), lista.map((x) => [curta(x[0]), x]), ([d, ms]) => {
+      diaSel = d;
+      horaSel = null;
+      $('blocoHoras').hidden = false;
+      botoes($('horas'), ms.map((m) => [hora(m), m]), (m) => { horaSel = m; });
+    });
+    $('obs').textContent = 'O WhatsApp vai abrir com o pedido pronto: é só enviar. O horário só fica marcado depois que a clínica confirmar.';
+    $('pedir').onclick = () => zap(v.w,
+      '📅 *Pedido de horário*\nNome: ' + $('nome').value.trim().replace(/\s+/g, ' ') +
+      '\nProcedimento: ' + proc + '\nDia: ' + diaLongo(diaSel) + '\nHora: ' + hora(horaSel));
+    conferir();
+  }
+  $('nome').oninput = conferir;
+  window.addEventListener('hashchange', montar);
+  montar();
+})();
+</script>
+</body>
+</html>
