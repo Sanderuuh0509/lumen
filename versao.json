@@ -1,6 +1,6 @@
 {
- "codigo": 38,
- "nome": "1.0.38",
- "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.38.apk",
- "notas": "• O app agora avisa sozinho quando sair versão nova: é só tocar em \"Atualizar agora\".\n• Em Mais › \"Atualizar o app\" dá para conferir a qualquer hora.\n• Página de download para outras clínicas."
+ "codigo": 39,
+ "nome": "1.0.39",
+ "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.39.apk",
+ "notas": "• A I.A. agora lê a data que o WhatsApp mostra na conversa: \"amanhã 14h\" conta do dia em que a mensagem foi escrita.\n• Também vê respostas citadas, reações, áudios transcritos, eventos e enquetes.\n• Quando não tem certeza do dia, avisa para conferir."
 }
