@@ -1,6 +1,6 @@
 {
- "codigo": 42,
- "nome": "1.0.42",
- "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.42.apk",
- "notas": "• Escolha as cores do app: vinho com bege, verde, azul, rosé, lavanda e mais, em Mais > Cores do app\n• Corrigido: os botões do celular não cobrem mais o Salvar e o Apagar"
+ "codigo": 44,
+ "nome": "1.0.44",
+ "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.44.apk",
+ "notas": "• Escolha as cores do app: vinho com bege, verde, azul, rosé, lavanda e mais, em Mais > Cores do app\n• Corrigido: os botões do celular não cobrem mais o Salvar e o Apagar\n• Corrigido: cadeado aparecendo em celular com o plano completo\n• Novo: Mais > Meu plano mostra o seu plano e libera tudo com uma chave"
 }
