@@ -1,6 +1,6 @@
 {
- "codigo": 41,
- "nome": "1.0.41",
- "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.41.apk",
- "notas": "• Filtros do seu jeito em Clientes e Leads, com etiquetas\n• Link para a paciente escolher o horário, confirmar ou remarcar\n• Meu dia: tudo que falta resolver num lugar só\n• Lista de espera e mensagens depois do procedimento\n• Leads em colunas, para arrastar, e de onde eles vêm\n• Sinal e cobrança por Pix copia e cola\n• Antes e depois com ângulo e imagem pronta para compartilhar\n• I.A.: sugerir resposta e \"Pergunte ao Lúmen\"\n• Botão \"?\" em cada função, com demonstração animada e legenda"
+ "codigo": 42,
+ "nome": "1.0.42",
+ "apk": "https://sanderuuh0509.github.io/lumen/apk/lumen-1.0.42.apk",
+ "notas": "• Escolha as cores do app: vinho com bege, verde, azul, rosé, lavanda e mais, em Mais > Cores do app\n• Corrigido: os botões do celular não cobrem mais o Salvar e o Apagar"
 }
